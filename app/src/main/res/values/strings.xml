@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Autenticación Firebase</string>
+    <string name="sign_in">Iniciar sesión</string>
+    <string name="login_hint">Ingresa con tu correo electrónico y contraseña</string>
+    <string name="create_account">Crear una cuenta</string>
+    <string name="register_hint">Registra tus datos para comenzar</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="confirm_password">Confirmar contraseña</string>
+    <string name="enter">Ingresar</string>
+    <string name="register">Registrarme</string>
+    <string name="need_account">¿No tienes cuenta? Regístrate</string>
+    <string name="have_account">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="welcome">¡Bienvenido!</string>
+    <string name="session_message">Sesión iniciada como\n%1$s</string>
+    <string name="sign_out">Cerrar sesión</string>
+    <string name="invalid_email">Ingresa un correo válido</string>
+    <string name="short_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="passwords_differ">Las contraseñas no coinciden</string>
+    <string name="account_created">Cuenta creada correctamente</string>
+    <string name="login_success">Sesión iniciada</string>
+    <string name="auth_error">No fue posible completar la autenticación</string>
+    <string name="firebase_missing">Agrega app/google-services.json para conectar este proyecto con Firebase.</string>
+    <string name="firebase_missing_short">Falta configurar google-services.json</string>
+</resources>

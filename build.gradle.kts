@@ -1,0 +1,13 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.google.gms:google-services:4.4.4")
+    }
+}
+
+plugins {
+    id("com.android.application") version "9.1.0" apply false
+}
