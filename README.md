@@ -19,3 +19,11 @@ Práctica Android de autenticación con Firebase mediante correo electrónico y 
 4. Sincroniza y ejecuta el proyecto en Android Studio.
 
 El plugin de Google Services se activa automáticamente cuando existe el archivo de configuración.
+
+## Rama database
+
+Esta rama agrega Cloud Firestore. Después de iniciar sesión permite guardar artistas en la
+colección `artists` y muestra en tiempo real su nombre, descripción e imagen.
+
+En Firebase Console crea **Firestore Database** y utiliza reglas que permitan acceso solamente
+a usuarios autenticados.

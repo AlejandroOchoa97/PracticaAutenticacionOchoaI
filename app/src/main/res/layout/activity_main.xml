@@ -96,5 +96,66 @@
             android:backgroundTint="#E7EEF9"
             android:textAllCaps="false"
             android:textColor="#1665D8" />
+
+        <LinearLayout
+            android:id="@+id/artistSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/popular_artists"
+                android:textColor="#152238"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/artistName"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/input_background"
+                android:hint="@string/artist_name"
+                android:paddingHorizontal="16dp" />
+
+            <EditText
+                android:id="@+id/artistDescription"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/input_background"
+                android:hint="@string/artist_description"
+                android:paddingHorizontal="16dp" />
+
+            <EditText
+                android:id="@+id/artistImage"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/input_background"
+                android:hint="@string/image_url"
+                android:inputType="textUri"
+                android:paddingHorizontal="16dp" />
+
+            <Button
+                android:id="@+id/addArtistButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#1665D8"
+                android:text="@string/add_artist"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+
+            <LinearLayout
+                android:id="@+id/artistContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

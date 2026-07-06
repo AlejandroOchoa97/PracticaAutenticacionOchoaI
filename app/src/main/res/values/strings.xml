@@ -22,4 +22,12 @@
     <string name="auth_error">No fue posible completar la autenticación</string>
     <string name="firebase_missing">Agrega app/google-services.json para conectar este proyecto con Firebase.</string>
     <string name="firebase_missing_short">Falta configurar google-services.json</string>
+    <string name="popular_artists">Artistas populares</string>
+    <string name="artist_name">Nombre del artista</string>
+    <string name="artist_description">Descripción</string>
+    <string name="image_url">URL de la imagen</string>
+    <string name="add_artist">Agregar artista</string>
+    <string name="artist_name_required">Escribe el nombre del artista</string>
+    <string name="artist_added">Artista guardado en Firestore</string>
+    <string name="no_artists">Aún no hay artistas. Agrega el primero.</string>
 </resources>

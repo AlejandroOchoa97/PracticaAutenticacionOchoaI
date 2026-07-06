@@ -1,19 +1,28 @@
 package com.example.practicaautenticacionochoai
 
 import android.os.Bundle
+import android.graphics.BitmapFactory
 import android.util.Patterns
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import java.net.URL
 
 class MainActivity : ComponentActivity() {
     private var auth: FirebaseAuth? = null
+    private var database: FirebaseFirestore? = null
+    private var artistsListener: ListenerRegistration? = null
     private lateinit var title: TextView
     private lateinit var message: TextView
     private lateinit var email: EditText
@@ -22,6 +31,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var primaryButton: Button
     private lateinit var secondaryButton: Button
     private lateinit var progress: ProgressBar
+    private lateinit var artistSection: LinearLayout
+    private lateinit var artistName: EditText
+    private lateinit var artistDescription: EditText
+    private lateinit var artistImage: EditText
+    private lateinit var artistContainer: LinearLayout
     private var registerMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,8 +50,15 @@ class MainActivity : ComponentActivity() {
         primaryButton = findViewById(R.id.primaryButton)
         secondaryButton = findViewById(R.id.secondaryButton)
         progress = findViewById(R.id.progress)
+        artistSection = findViewById(R.id.artistSection)
+        artistName = findViewById(R.id.artistName)
+        artistDescription = findViewById(R.id.artistDescription)
+        artistImage = findViewById(R.id.artistImage)
+        artistContainer = findViewById(R.id.artistContainer)
 
         auth = if (FirebaseApp.initializeApp(this) != null) FirebaseAuth.getInstance() else null
+        database = if (auth != null) FirebaseFirestore.getInstance() else null
+        findViewById<Button>(R.id.addArtistButton).setOnClickListener { addArtist() }
         primaryButton.setOnClickListener { submit() }
         secondaryButton.setOnClickListener { toggleMode() }
         showCurrentState()
@@ -51,17 +72,21 @@ class MainActivity : ComponentActivity() {
             email.visibility = View.GONE
             password.visibility = View.GONE
             confirmPassword.visibility = View.GONE
+            artistSection.visibility = View.VISIBLE
             primaryButton.text = getString(R.string.sign_out)
             secondaryButton.visibility = View.GONE
             primaryButton.setOnClickListener {
                 auth?.signOut()
+                artistsListener?.remove()
                 primaryButton.setOnClickListener { submit() }
                 registerMode = false
                 showCurrentState()
             }
+            listenToArtists()
             return
         }
 
+        artistSection.visibility = View.GONE
         email.visibility = View.VISIBLE
         password.visibility = View.VISIBLE
         secondaryButton.visibility = View.VISIBLE
@@ -127,5 +152,86 @@ class MainActivity : ComponentActivity() {
         progress.visibility = if (loading) View.VISIBLE else View.GONE
         primaryButton.isEnabled = !loading
         secondaryButton.isEnabled = !loading
+    }
+
+    private fun addArtist() {
+        val name = artistName.text.toString().trim()
+        if (name.isEmpty()) {
+            artistName.error = getString(R.string.artist_name_required)
+            return
+        }
+        val artist = Artist(
+            name = name,
+            description = artistDescription.text.toString().trim(),
+            image = artistImage.text.toString().trim()
+        )
+        database?.collection("artists")?.add(artist)
+            ?.addOnSuccessListener {
+                artistName.text.clear()
+                artistDescription.text.clear()
+                artistImage.text.clear()
+                Toast.makeText(this, R.string.artist_added, Toast.LENGTH_SHORT).show()
+            }
+            ?.addOnFailureListener { message.text = it.localizedMessage }
+    }
+
+    private fun listenToArtists() {
+        artistsListener?.remove()
+        artistsListener = database?.collection("artists")
+            ?.addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    message.text = error.localizedMessage
+                    return@addSnapshotListener
+                }
+                val artists = snapshot?.documents?.mapNotNull { it.toObject(Artist::class.java) }.orEmpty()
+                renderArtists(artists)
+            }
+    }
+
+    private fun renderArtists(artists: List<Artist>) {
+        artistContainer.removeAllViews()
+        if (artists.isEmpty()) {
+            artistContainer.addView(TextView(this).apply {
+                text = getString(R.string.no_artists)
+                setPadding(8, 24, 8, 24)
+            })
+            return
+        }
+        artists.forEach { artist ->
+            artistContainer.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 16, 0, 16)
+                val photo = ImageView(this@MainActivity).apply {
+                    layoutParams = LinearLayout.LayoutParams(160, 160)
+                    setImageResource(R.drawable.ic_artist)
+                }
+                addView(photo)
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(24, 0, 0, 0)
+                    addView(TextView(this@MainActivity).apply {
+                        text = artist.name
+                        textSize = 18f
+                        setTextColor(0xFF152238.toInt())
+                    })
+                    addView(TextView(this@MainActivity).apply { text = artist.description })
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                loadImage(artist.image, photo)
+            })
+        }
+    }
+
+    private fun loadImage(url: String, target: ImageView) {
+        if (url.isBlank()) return
+        Thread {
+            runCatching { BitmapFactory.decodeStream(URL(url).openStream()) }
+                .getOrNull()?.let { bitmap -> runOnUiThread { target.setImageBitmap(bitmap) } }
+        }.start()
+    }
+
+    override fun onDestroy() {
+        artistsListener?.remove()
+        super.onDestroy()
     }
 }
